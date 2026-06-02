@@ -1,0 +1,171 @@
+  
+<main>
+        <!-- Live clock banner -->
+    <div class="clock-banner">
+      <span id="utc-clock">UTC --:--:--</span> |
+      <span id="local-clock">Local --:--:--</span>
+    </div>
+
+    <div class="ads">[Ad space]</div>
+
+    <h1 class="pg-h1">Where is it <%= targetTime %> O'clock?</h1>
+
+    <form method="get" action="/" class="time-form" onsubmit="prepareTime()">
+      <label for="timeInput">Enter time (hh:mm)</label>
+      <input type="text" id="timeInput" placeholder="09:45">
+
+      <label for="preset">or choose</label>
+<select id="preset">
+  <option value="">--Select--</option>
+</select>
+
+
+      <!-- hidden field that actually gets submitted -->
+      <input type="hidden" name="time" id="timeHidden">
+
+      <button type="submit">Check</button>
+    </form>
+
+    <div id="loading" style="display:none;padding: 8px;color: green;text-align: center;">Checking time zones...<br/>Please, wait.</div>
+
+    <% if (error) { %>
+      <div class="error"><%= error %></div>
+    <% } %>
+
+    <div class="legend-toggle">
+   <span id="toggleLegend" class="legend-icon">ℹ️</span>
+</div>
+
+    <div id="legendBar" class="legend-bar collapsed">
+  <span class="legend-item weather-clear">☀️ Clear</span>
+  <span class="legend-item weather-clouds">☁️ Clouds</span>
+  <span class="legend-item weather-rain">🌧️ Rain</span>
+  <span class="legend-item weather-snow">❄️ Snow</span>
+  <span class="legend-item weather-thunderstorm">⚡ Thunderstorm</span>
+  <span class="legend-item weather-mist">🌫️ Mist/Fog</span>
+</div>
+
+    <div class="cities">
+      <% if (cities.length === 0 && !error) { %>
+        <p style="padding: 8px;color: gray;text-align: center;">No cities found at <%= targetTime %> right now.</p>
+      <% } else { %>
+        <% cities.forEach(city => { 
+     let weatherClass = "weather-clear"; // default
+     const desc = city.weather.toLowerCase();
+     if (desc.includes("cloud")) weatherClass = "weather-clouds";
+     else if (desc.includes("rain")) weatherClass = "weather-rain";
+     else if (desc.includes("snow")) weatherClass = "weather-snow";
+     else if (desc.includes("thunder")) weatherClass = "weather-thunderstorm";
+     else if (desc.includes("mist") || desc.includes("fog")) weatherClass = "weather-mist";
+%>
+  <div class="city-card <%= weatherClass %>" 
+       onclick="goToLocation('<%= city.name %>', '<%= city.country %>', '<%= city.lat %>', '<%= city.lon %>', '<%= city.timezone %>', '<%= city.weather %>', '<%= city.temp %>', '<%= city.providerUsed %>', '<%= city.icon %>')">
+    <!-- <h2><%= city.name %>, <%= city.country %></h2> -->
+     <h2><%= city.name %></h2>
+    <p>Timezone: <%= city.timezone %></p>
+    <p>
+      <img src="https://openweathermap.org/img/wn/<%= city.icon %>@2x.png" 
+           alt="Weather icon" class="weather-icon">
+      <%= city.weather %>, <%= city.temp %>°C
+    </p>
+    <p class="provider">Data source: <%= city.providerUsed %></p>
+  </div>
+<% }) %>
+
+      <% } %>
+    </div>
+  </main>
+
+  <script>
+
+      const toggleBtn = document.getElementById("toggleLegend");
+  const legendBar = document.getElementById("legendBar");
+
+//   // Start hidden
+//   legendBar.classList.add("collapsed");
+
+//   toggleBtn.addEventListener("click", () => {
+//     if (legendBar.classList.contains("collapsed")) {
+//       legendBar.classList.remove("collapsed");
+//       toggleBtn.textContent = "Hide Legend";
+//     } else {
+//       legendBar.classList.add("collapsed");
+//       toggleBtn.textContent = "Show Legend";
+//     }
+//   });
+  toggleLegend.addEventListener("click", () => {
+    legendBar.classList.toggle("collapsed");
+  });
+
+  function goToLocation(name, country, lat, lon, timezone, weather, temp, providerUsed, icon) {
+    const params = new URLSearchParams({
+      name, country, lat, lon, timezone, weather, temp, providerUsed, icon
+    });
+    window.location.href = "/location?" + params.toString();
+  }
+
+
+      const presetHours = [6, 9, 12, 15, 18, 21];
+
+  function populatePresetOptions() {
+    const now = new Date();
+    const minutes = String(now.getMinutes()).padStart(2, "0");
+    const select = document.getElementById("preset");
+
+    // Clear existing options
+    select.innerHTML = '<option value="">--Select--</option>';
+
+    // Add new options with current minutes
+    presetHours.forEach(hour => {
+      const option = document.createElement("option");
+      const hourStr = String(hour).padStart(2, "0");
+      option.value = `${hourStr}:${minutes}`;
+      option.textContent = `${hourStr}:${minutes}`;
+      select.appendChild(option);
+    });
+  }
+
+  // Initial population
+  populatePresetOptions();
+
+  // Sync updates to the next minute boundary
+  function scheduleNextUpdate() {
+    const now = new Date();
+    const msUntilNextMinute = (60 - now.getSeconds()) * 1000;
+    setTimeout(() => {
+      populatePresetOptions();
+      scheduleNextUpdate(); // reschedule again
+    }, msUntilNextMinute);
+  }
+
+  scheduleNextUpdate();
+
+    function prepareTime() {
+      const typed = document.getElementById("timeInput").value.trim();
+      const preset = document.getElementById("preset").value;
+      const chosen = typed || preset;
+
+      // Client-side validation
+      const regex = /^([01]\d|2[0-3]):([0-5]\d)$/;
+      if (!regex.test(chosen)) {
+        alert("Invalid time format. Please use HH:MM (e.g., 09:45).");
+        return false; // prevent form submission
+      }
+
+      document.getElementById("timeHidden").value = chosen;
+      document.getElementById("loading").style.display = "block";
+      return true;
+    }
+
+        // Live clock updater
+    function updateClocks() {
+      const now = new Date();
+      const utc = now.toISOString().split("T")[1].split(".")[0]; // HH:MM:SS UTC
+      const local = now.toLocaleTimeString();
+
+      document.getElementById("utc-clock").textContent = "UTC " + utc;
+      document.getElementById("local-clock").textContent = "Local " + local;
+    }
+    setInterval(updateClocks, 1000);
+    updateClocks();
+  </script>

@@ -1,0 +1,282 @@
+body {
+  font-family: "DM Sans", Arial, sans-serif;
+  margin: 0;
+  /* background: #f9f9f9; */
+  background: #f5f2ed;
+}
+
+button {
+  background-color: black;
+  color: white;
+  cursor: pointer;
+  padding: 8px;
+  border: none;
+}
+.navbar {
+  background: #333;
+  padding: 1em;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+}
+.navbar a {
+  color: white;
+  margin-right: 1em;
+  text-decoration: none;
+}
+
+main {
+  margin: 5% auto;
+}
+.cities {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1em;
+}
+
+.city-card {
+  background: #f9f9f9;
+  padding: 1em;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+
+  transition:
+    transform 0.2s ease,
+    background 0.3s ease;
+}
+
+.city-card:hover {
+  transform: translateY(-3px);
+  cursor: pointer;
+}
+
+/* Weather-based colors */
+.weather-clear {
+  background: #fff9c4; /* soft yellow for sunny */
+}
+
+.weather-clouds {
+  background: #e0e0e0; /* light gray for cloudy */
+}
+
+.weather-rain {
+  background: #bbdefb; /* soft blue for rain */
+}
+
+.weather-snow {
+  background: #e1f5fe; /* icy blue for snow */
+}
+
+.weather-thunderstorm {
+  background: #d1c4e9; /* purple tone for storms */
+}
+
+.weather-mist {
+  background: #cfd8dc; /* muted gray for mist/fog */
+}
+
+.legend-toggle {
+  margin-bottom: 0.5em;
+  text-align: right;
+}
+.legend-icon {
+  font-size: 1.4em;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    color 0.2s ease;
+}
+
+.legend-icon:hover {
+  transform: scale(1.2);
+  color: #337ab7;
+}
+
+.legend-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
+  margin-bottom: 1em;
+  padding: 0.5em;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background: #fafafa;
+  overflow: hidden;
+  max-height: 500px; /* enough to show all items */
+  transition:
+    max-height 0.5s ease,
+    opacity 0.5s ease,
+    padding 0.3s ease;
+  opacity: 1;
+}
+
+.legend-bar.collapsed {
+  max-height: 0;
+  opacity: 0;
+  padding: 0; /* collapse padding too */
+  border: none;
+  margin: 0;
+}
+
+.legend-item {
+  padding: 0.3em 0.6em;
+  border-radius: 4px;
+  font-size: 0.9em;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+}
+
+/* Reuse the same background colors as cards */
+.legend-item.weather-clear {
+  background: #fff9c4;
+}
+.legend-item.weather-clouds {
+  background: #e0e0e0;
+}
+.legend-item.weather-rain {
+  background: #bbdefb;
+}
+.legend-item.weather-snow {
+  background: #e1f5fe;
+}
+.legend-item.weather-thunderstorm {
+  background: #d1c4e9;
+}
+.legend-item.weather-mist {
+  background: #cfd8dc;
+}
+
+.location-page {
+  padding: 6px;
+  margin: 10% auto;
+}
+
+.location-page p {
+  margin: 0.3em 0;
+}
+
+.extra-info ul {
+  list-style: none;
+  padding: 0;
+}
+
+.extra-info li {
+  margin: 0.2em 0;
+}
+
+.weather-icon {
+  vertical-align: middle;
+  width: 30px;
+  height: 30px;
+  margin-right: 0.3em;
+}
+
+.back-button {
+  margin-top: 1.5em;
+  text-align: center;
+}
+
+.back-button button {
+  /* background: #337ab7; */
+  background: black;
+  color: #fff;
+  border: none;
+  padding: 0.6em 1.2em;
+  border-radius: 4px;
+  font-size: 1em;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.back-button button:hover {
+  background: #286090;
+}
+
+footer {
+  background: #333;
+  color: white;
+  padding: 0.5em;
+  text-align: center;
+  font-size: small;
+}
+.ads {
+  margin-top: 0.5em;
+  /* background: #555; */
+  background: #faf5ab;
+  opacity: 0.6;
+  /* color: #eee; */
+  color: #788f87;
+  padding: 0.5em;
+}
+.loading {
+  text-align: center;
+  font-weight: bold;
+}
+
+.provider {
+  font-size: 0.9em;
+  color: #666;
+  margin-top: 0.5em;
+}
+
+.provider-summary {
+  background: #eef;
+  padding: 0.5em;
+  margin-bottom: 1em;
+  border: 1px solid #ccd;
+  border-radius: 4px;
+  font-size: 0.95em;
+}
+
+.time-form {
+  margin: 1em 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5em;
+}
+.time-form input,
+.time-form select {
+  padding: 0.5em;
+}
+.time-form button {
+  padding: 0.5em 1em;
+}
+
+.error {
+  color: #b00;
+  background: #fee;
+  padding: 0.5em;
+  margin: 1em 0;
+  border: 1px solid #d88;
+  border-radius: 4px;
+}
+
+.clock-banner {
+  background: #eef;
+  padding: 0.5em;
+  margin-bottom: 1em;
+  border: 1px solid #ccd;
+  border-radius: 4px;
+  font-size: 1em;
+  text-align: center;
+}
+
+.pg-h1 {
+  padding: 6px;
+  text-align: center;
+}
+
+@media (max-width: 680px) {
+  main {
+    margin: 18% auto;
+  }
+  .pg-h1 {
+    font-size: x-large;
+  }
+}
